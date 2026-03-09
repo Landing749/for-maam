@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Ma'am Laarni — Our Fave Science Teacher 🧬</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#06090f;--bg2:#0a0f1e;--bg3:#0f1628;
+  --teal:#00ffe0;--teal2:#00c9b1;
+  --purple:#b67eff;--pink:#ff7eb3;--gold:#ffe066;
+  --white:#eef2ff;
+  --glass:rgba(255,255,255,0.05);--gb:rgba(255,255,255,0.09);
+  --glow-t:0 0 30px rgba(0,255,224,0.3);
+  --glow-p:0 0 30px rgba(182,126,255,0.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'Nunito',sans-serif;font-weight:400;overflow-x:hidden}
+h1,h2,h3,.brand{font-family:'Syne',sans-serif}
+a{text-decoration:none;color:inherit}
+
+/* ══ LOADER ══ */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  transition:opacity .8s ease,transform .8s ease;
+}
+#loader.fade-out{opacity:0;transform:scale(1.05);pointer-events:none}
+.loader-title{
+  font-family:'Syne',sans-serif;font-size:clamp(.8rem,2vw,.95rem);
+  letter-spacing:.28em;text-transform:uppercase;color:rgba(0,255,224,.5);
+  animation:fadePulse 1.4s infinite;
+}
+@keyframes fadePulse{0%,100%{opacity:.35}50%{opacity:1}}
+.flask-scene{position:relative;width:110px;height:155px}
+.flask-scene svg{width:100%;height:100%;position:absolute;inset:0}
+/* Drop */
+.drop-el{
+  position:absolute;top:-28px;left:50%;transform:translateX(-50%);
+  width:13px;height:13px;border-radius:50%;
+  background:var(--teal);box-shadow:0 0 14px var(--teal);
+  animation:dropFall 2.2s ease-in .6s forwards;opacity:1;
+}
+@keyframes dropFall{
+  0%{top:-28px;opacity:1;transform:translateX(-50%) scale(1)}
+  55%{top:90px;opacity:1;transform:translateX(-50%) scale(.8)}
+  60%{top:90px;opacity:0;transform:translateX(-50%) scale(0)}
+  100%{top:90px;opacity:0}
+}
+/* Liquid fill */
+.liquid-el{
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  width:54px;height:0;
+  background:linear-gradient(180deg,rgba(0,255,224,.12),rgba(0,255,224,.4));
+  border-radius:0 0 8px 8px;
+  animation:fillUp .9s ease-out 2.85s forwards;
+}
+@keyframes fillUp{from{height:0}to{height:42px}}
+/* Glow flash on impact */
+.flash-el{
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+  width:60px;height:45px;border-radius:0 0 8px 8px;
+  background:rgba(0,255,224,.5);opacity:0;
+  animation:flash .3s ease-out 2.85s forwards;
+}
+@keyframes flash{0%{opacity:.8}100%{opacity:0}}
+/* Explosion particles */
+.xp{
+  position:absolute;top:90px;left:50%;
+  width:6px;height:6px;border-radius:50%;opacity:0;
+  animation:xplode .6s ease-out 2.88s forwards;
+}
+@keyframes xplode{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:var(--d)}}
+/* Bubbles */
+.bub{
+  position:absolute;border-radius:50%;
+  background:rgba(0,255,224,.55);opacity:0;
+  animation:brise 1.1s ease-in infinite;
+}
+.bub:nth-child(1){width:4px;height:4px;bottom:22px;left:calc(50% - 10px);animation-delay:2.9s}
+.bub:nth-child(2){width:5px;height:5px;bottom:22px;left:calc(50% + 8px);animation-delay:3.1s}
+.bub:nth-child(3){width:3px;height:3px;bottom:22px;left:calc(50%);animation-delay:3.3s}
+@keyframes brise{0%{bottom:22px;opacity:.7}100%{bottom:68px;opacity:0}}
+
+/* ══ MUSIC ══ */
+#yt-frame{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1}
+.music-btn{
+  position:fixed;bottom:22px;right:22px;z-index:500;
+  width:50px;height:50px;border-radius:50%;
+  background:var(--glass);border:1px solid rgba(0,255,224,.3);
+  backdrop-filter:blur(16px);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:1.25rem;
+  transition:all .3s;box-shadow:var(--glow-t);
+  animation:fadeIn 1s 4.5s both;
+}
+.music-btn:hover{transform:scale(1.12);border-color:var(--teal)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ══ BG CANVAS ══ */
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ══ NAV ══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:12px 28px;display:flex;align-items:center;justify-content:space-between;
+  background:rgba(6,9,15,.78);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.brand{font-size:.88rem;color:var(--teal);letter-spacing:.05em}
+.nav-links{display:flex;gap:20px}
+.nav-links a{font-size:.73rem;font-weight:700;color:rgba(238,242,255,.45);letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--teal)}
+@media(max-width:560px){.nav-links{display:none}}
+
+/* ══ SECTIONS ══ */
+section{position:relative;z-index:1}
+.inner{max-width:1080px;margin:0 auto;padding:88px 24px}
+.stag{font-size:.68rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.stitle{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.15;margin-bottom:10px}
+.slead{font-size:.9rem;color:rgba(238,242,255,.4);max-width:460px;margin-bottom:42px;line-height:1.8}
+
+/* ══ HERO ══ */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 24px 60px}
+.hero-vibe{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(182,126,255,.1);border:1px solid rgba(182,126,255,.22);
+  border-radius:100px;padding:6px 18px;margin-bottom:22px;
+  font-size:.73rem;font-weight:700;color:var(--purple);letter-spacing:.1em;text-transform:uppercase;
+  animation:sdn .7s ease both;
+}
+.spark{animation:spinit 3s linear infinite;display:inline-block}
+@keyframes spinit{to{transform:rotate(360deg)}}
+.hero-name{
+  font-size:clamp(2.6rem,7.5vw,5.5rem);font-weight:800;line-height:1.05;
+  background:linear-gradient(135deg,#fff 15%,var(--teal) 52%,var(--purple) 90%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:sdn .8s .1s ease both;
+}
+.hero-roles{margin-top:14px;font-size:clamp(.82rem,2vw,1rem);color:rgba(238,242,255,.38);letter-spacing:.18em;text-transform:uppercase;font-weight:700;animation:sdn .8s .2s ease both}
+.hero-roles span{color:var(--teal)}
+.hero-line{margin-top:16px;font-size:clamp(.97rem,2.2vw,1.22rem);font-family:'Syne',sans-serif;color:var(--white);animation:sdn .8s .3s ease both}
+.hero-line em{color:var(--pink);font-style:normal}
+.hero-sub{margin-top:6px;font-size:.88rem;color:rgba(238,242,255,.38);font-style:italic;animation:sdn .8s .35s ease both}
+.hero-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px;animation:sdn .8s .45s ease both}
+.btn{padding:12px 26px;border-radius:100px;font-size:.8rem;font-weight:700;cursor:pointer;border:none;letter-spacing:.06em;transition:all .3s}
+.btn-teal{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#06090f;box-shadow:var(--glow-t)}
+.btn-teal:hover{transform:translateY(-3px);box-shadow:0 0 48px rgba(0,255,224,.5)}
+.btn-ghost{background:var(--glass);border:1px solid var(--gb);color:var(--white);backdrop-filter:blur(10px)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-3px)}
+.hero-scroll{margin-top:52px;font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(238,242,255,.22);animation:bnce 2s infinite .5s}
+.hero-scroll svg{display:block;margin:6px auto 0}
+@keyframes sdn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bnce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+/* ══ FACTS ══ */
+#facts{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
+.fact-card{background:var(--glass);border:1px solid var(--gb);border-radius:20px;padding:24px 20px;backdrop-filter:blur(12px);transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden}
+.fact-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,224,.04) 0%,transparent 60%)}
+.fact-card:hover{transform:translateY(-6px);box-shadow:var(--glow-t)}
+.fic{font-size:1.6rem;margin-bottom:10px}
+.flb{font-size:.66rem;font-weight:700;color:var(--teal);letter-spacing:.15em;text-transform:uppercase;margin-bottom:4px}
+.fvl{font-size:.95rem;font-weight:600}
+
+/* ══ APPRECIATE ══ */
+#appreciate{background:var(--bg2)}
+.appr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.appr-card{background:var(--glass);border:1px solid var(--gb);border-radius:22px;padding:28px 24px;backdrop-filter:blur(14px);transition:all .35s;position:relative;overflow:hidden}
+.appr-card:hover{transform:translateY(-8px);border-color:rgba(0,255,224,.3)}
+.appr-card::after{content:'';position:absolute;top:-40px;right:-40px;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,224,.18) 0%,transparent 70%);transition:transform .4s}
+.appr-card:hover::after{transform:scale(2.2)}
+.an{font-family:'Syne',sans-serif;font-size:2.3rem;color:rgba(0,255,224,.1);font-weight:800;line-height:1;margin-bottom:12px}
+.at{font-weight:700;font-size:.95rem;margin-bottom:6px}
+.ad{font-size:.83rem;color:rgba(238,242,255,.42);line-height:1.65}
+
+/* ══ POWERS ══ */
+#powers{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg3) 100%)}
+.powers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:16px}
+.pow-card{border-radius:22px;padding:30px 24px;background:linear-gradient(135deg,rgba(182,126,255,.07),rgba(0,255,224,.04));border:1px solid rgba(182,126,255,.18);transition:transform .3s,box-shadow .3s}
+.pow-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:var(--glow-p)}
+.pem{font-size:2rem;margin-bottom:14px}
+.pt{font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700;margin-bottom:7px;color:var(--purple)}
+.pd{font-size:.82rem;color:rgba(238,242,255,.42);line-height:1.65}
+
+/* ══ OPEN WHEN ══ */
+#openWhen{background:var(--bg3)}
+.ow-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px}
+.ow-card{border-radius:22px;overflow:hidden;cursor:pointer;border:1px solid var(--gb);backdrop-filter:blur(14px);transition:transform .3s,box-shadow .3s;background:var(--glass);min-height:168px;position:relative}
+.ow-card:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(0,255,224,.1)}
+.ow-front,.ow-back{padding:26px 24px;width:100%;height:100%;position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;transition:opacity .35s,transform .35s}
+.ow-front{background:linear-gradient(135deg,rgba(74,144,217,.1),rgba(0,255,224,.05))}
+.ow-back{background:linear-gradient(135deg,rgba(0,255,224,.11),rgba(182,126,255,.11));opacity:0;transform:translateY(12px)}
+.ow-card.open .ow-front{opacity:0;transform:translateY(-12px)}
+.ow-card.open .ow-back{opacity:1;transform:translateY(0)}
+.oenv{font-size:1.9rem;margin-bottom:11px}
+.olbl{font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700}
+.otap{font-size:.65rem;color:rgba(238,242,255,.32);margin-top:9px;letter-spacing:.1em}
+.omsg{font-size:.85rem;color:var(--white);line-height:1.75}
+.ocls{font-size:.65rem;color:var(--teal);margin-top:11px;letter-spacing:.1em}
+
+/* ══ STICKY NOTES ══ */
+#notes{background:linear-gradient(180deg,var(--bg3) 0%,var(--bg2) 100%)}
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:13px}
+.sticky{border-radius:4px 4px 4px 22px;padding:22px 18px;font-size:.87rem;line-height:1.7;font-style:italic;color:#1a1a2e;font-weight:600;box-shadow:3px 5px 22px rgba(0,0,0,.35);transition:transform .3s,box-shadow .3s;position:relative}
+.sticky:hover{transform:translateY(-6px) scale(1.03) !important;box-shadow:6px 10px 30px rgba(0,0,0,.45)}
+.sticky::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;border-radius:4px 4px 0 0;background:rgba(0,0,0,.1)}
+.s1{background:#fde68a;transform:rotate(-1.5deg)}.s2{background:#a7f3d0;transform:rotate(1deg)}.s3{background:#c4b5fd;transform:rotate(-.5deg)}.s4{background:#fbcfe8;transform:rotate(2deg)}.s5{background:#bae6fd;transform:rotate(-2deg)}.s6{background:#fde68a;transform:rotate(.8deg)}.s7{background:#a7f3d0;transform:rotate(-1.2deg)}.s8{background:#fbcfe8;transform:rotate(1.5deg)}
+
+/* ══ IMPACT ══ */
+#impact{background:var(--bg2)}
+.impact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:16px}
+.imp-card{background:var(--glass);border:1px solid var(--gb);border-radius:22px;padding:32px 20px;text-align:center;backdrop-filter:blur(14px);transition:all .3s;position:relative;overflow:hidden}
+.imp-card::before{content:'';position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);width:65px;height:65px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,224,.18) 0%,transparent 70%)}
+.imp-card:hover{transform:translateY(-7px);border-color:rgba(0,255,224,.3)}
+.inum{font-family:'Syne',sans-serif;font-size:2.9rem;font-weight:800;background:linear-gradient(135deg,var(--teal),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:8px}
+.ilbl{font-size:.72rem;color:rgba(238,242,255,.38);letter-spacing:.13em;text-transform:uppercase}
+
+/* ══ QUOTES ══ */
+#quotes{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg3) 100%)}
+.quotes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:16px}
+.q-card{background:var(--glass);border:1px solid var(--gb);border-radius:22px;padding:32px 26px;backdrop-filter:blur(14px);transition:transform .3s}
+.q-card:hover{transform:translateY(-5px)}
+.qmk{font-family:'Syne',sans-serif;font-size:3.2rem;color:var(--teal);opacity:.22;line-height:.35;margin-bottom:17px}
+.qtx{font-family:'Syne',sans-serif;font-size:.92rem;line-height:1.72;margin-bottom:14px;font-style:italic}
+.qau{font-size:.7rem;color:var(--teal);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+
+/* ══ TIMELINE ══ */
+#timeline{background:var(--bg3)}
+.tl-wrap{position:relative;max-width:660px;margin:0 auto}
+.tl-line{position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--teal),var(--purple),var(--pink));opacity:.28}
+.tl-item{display:flex;align-items:center;position:relative;margin-bottom:50px}
+.tl-item:nth-child(odd){flex-direction:row-reverse}
+.tl-dot{position:absolute;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:var(--teal);border:3px solid var(--bg);box-shadow:0 0 12px var(--teal);z-index:2}
+.tl-box{width:calc(50% - 34px);background:var(--glass);border:1px solid var(--gb);border-radius:18px;padding:22px 20px;backdrop-filter:blur(12px);transition:transform .3s}
+.tl-box:hover{transform:translateY(-4px)}
+.tl-item:nth-child(odd) .tl-box{margin-left:auto}
+.tsea{font-size:.66rem;font-weight:700;color:var(--teal);letter-spacing:.15em;text-transform:uppercase;margin-bottom:4px}
+.tt{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:5px}
+.td{font-size:.8rem;color:rgba(238,242,255,.4);line-height:1.6}
+@media(max-width:540px){
+  .tl-line{left:17px}
+  .tl-item,.tl-item:nth-child(odd){flex-direction:column;padding-left:36px}
+  .tl-dot{left:17px}
+  .tl-box,.tl-item:nth-child(odd) .tl-box{width:100%;margin-left:0}
+}
+
+/* ══ THANK YOU ══ */
+#thankyou{background:linear-gradient(180deg,var(--bg3) 0%,var(--bg2) 100%)}
+.ty-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px}
+.ty-tile{background:var(--glass);border:1px solid var(--gb);border-radius:18px;padding:20px 16px;backdrop-filter:blur(12px);text-align:center;font-size:.84rem;color:rgba(238,242,255,.6);line-height:1.65;transition:all .3s}
+.ty-tile:hover{border-color:rgba(0,255,224,.28);color:var(--white);transform:translateY(-5px);background:rgba(0,255,224,.05)}
+.tyic{font-size:1.35rem;margin-bottom:9px;display:block}
+
+/* ══ FOOTER ══ */
+footer{background:var(--bg);border-top:1px solid rgba(255,255,255,.06);text-align:center;padding:42px 24px 34px;position:relative;z-index:1}
+.fth{font-size:1.7rem;animation:hb 1.5s infinite;display:block;margin-bottom:11px}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+.ftt{font-size:.83rem;color:rgba(238,242,255,.38);margin-bottom:5px}
+.ftm{font-size:.73rem;color:rgba(238,242,255,.2)}
+.ftc{color:var(--teal)}
+
+/* ══ REVEAL ══ */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
+.rv.vi{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="flask-scene">
+    <!-- Explosion particles -->
+    <div class="xp" style="background:#00ffe0;--d:translate(-32px,-28px)"></div>
+    <div class="xp" style="background:#b67eff;--d:translate(30px,-32px);animation-delay:2.9s"></div>
+    <div class="xp" style="background:#ff7eb3;--d:translate(-22px,-42px);animation-delay:2.94s"></div>
+    <div class="xp" style="background:#ffe066;--d:translate(36px,-20px);animation-delay:2.88s"></div>
+    <div class="xp" style="background:#00ffe0;--d:translate(14px,-46px);animation-delay:2.92s"></div>
+    <div class="xp" style="background:#b67eff;--d:translate(-38px,-14px);animation-delay:2.96s"></div>
+
+    <!-- Bubbles -->
+    <div class="bub"></div><div class="bub"></div><div class="bub"></div>
+
+    <!-- Flash -->
+    <div class="flash-el"></div>
+    <!-- Liquid -->
+    <div class="liquid-el"></div>
+    <!-- Drop -->
+    <div class="drop-el"></div>
+
+    <!-- Flask SVG -->
+    <svg viewBox="0 0 110 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M38 8 L38 70 L6 138 Q2 150 14 152 L96 152 Q108 150 104 138 L72 70 L72 8 Z"
+            fill="rgba(0,255,224,0.04)" stroke="rgba(0,255,224,0.55)" stroke-width="2.2" stroke-linejoin="round"/>
+      <rect x="34" y="4" width="42" height="8" rx="4" fill="rgba(0,255,224,0.07)" stroke="rgba(0,255,224,0.4)" stroke-width="1.4"/>
+      <line x1="44" y1="90" x2="50" y2="90" stroke="rgba(0,255,224,0.28)" stroke-width="1"/>
+      <line x1="41" y1="104" x2="48" y2="104" stroke="rgba(0,255,224,0.28)" stroke-width="1"/>
+      <line x1="38" y1="118" x2="46" y2="118" stroke="rgba(0,255,224,0.28)" stroke-width="1"/>
+      <path d="M46 18 L46 66" stroke="rgba(255,255,255,0.12)" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="loader-title">mixing something special for Ma'am… 🧪</div>
+</div>
+
+<!-- YOUTUBE MUSIC (Imahe - Magnus Haven) -->
+<iframe id="yt-frame"
+  src="https://www.youtube.com/embed/-B_mRIowYxk?autoplay=1&loop=1&playlist=-B_mRIowYxk&controls=0&mute=0&start=0"
+  allow="autoplay; encrypted-media"
+  allowfullscreen
+  title="Imahe - Magnus Haven background music">
+</iframe>
+<button class="music-btn" id="musicBtn" title="Toggle Imahe by Magnus Haven">🎵</button>
+
+<!-- BG CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="brand">✦ Ma'am Laarni</div>
+  <div class="nav-links">
+    <a href="#facts">About</a>
+    <a href="#appreciate">Appreciate</a>
+    <a href="#openWhen">Letters</a>
+    <a href="#impact">Impact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-vibe"><span class="spark">⚗️</span> she's literally built different</div>
+  <h1 class="hero-name">Ma'am Laarni<br/>Jane Pareja</h1>
+  <p class="hero-roles"><span>Science Teacher</span> &nbsp;•&nbsp; Mentor &nbsp;•&nbsp; Our Fave</p>
+  <p class="hero-line">okay but can we talk about how <em>amazing</em> she is? 🔬✨</p>
+  <p class="hero-sub">this whole page is for you, Ma'am — you deserve it and more 💙</p>
+  <div class="hero-btns">
+    <a href="#appreciate" class="btn btn-teal">What I Appreciate 💫</a>
+    <a href="#openWhen" class="btn btn-ghost">Open When Letters 💌</a>
+  </div>
+  <div class="hero-scroll">scroll to see the appreciation
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+</section>
+
+<!-- FACTS -->
+<section id="facts">
+  <div class="inner">
+    <p class="stag rv">Quick Facts 🧬</p>
+    <h2 class="stitle rv">All About Ma'am<br/>— a thread 🧵</h2>
+    <p class="slead rv">everything that makes her THE science teacher. no cap.</p>
+    <div class="facts-grid">
+      <div class="fact-card rv"><div class="fic">🔬</div><div class="flb">Subject</div><div class="fvl">Science</div></div>
+      <div class="fact-card rv"><div class="fic">📚</div><div class="flb">Role</div><div class="fvl">Our fave teacher</div></div>
+      <div class="fact-card rv"><div class="fic">💡</div><div class="flb">Impact</div><div class="fvl">Sparks curiosity daily</div></div>
+      <div class="fact-card rv"><div class="fic">⭐</div><div class="flb">Known For</div><div class="fvl">Making it all click</div></div>
+      <div class="fact-card rv"><div class="fic">🧪</div><div class="flb">Specialty</div><div class="fvl">Science = fun somehow</div></div>
+      <div class="fact-card rv"><div class="fic">🏆</div><div class="flb">Rating</div><div class="fvl">Literally 10/10</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- APPRECIATE -->
+<section id="appreciate">
+  <div class="inner">
+    <p class="stag rv">From the heart 💜</p>
+    <h2 class="stitle rv">Why We're Literally<br/>Obsessed with Ma'am 😭</h2>
+    <p class="slead rv">not exaggerating. every single one of these is so true.</p>
+    <div class="appr-grid">
+      <div class="appr-card rv"><div class="an">01</div><div class="at">Passion for Science 🔥</div><div class="ad">the way she talks about science like it's the most exciting thing?? it literally IS when she explains it</div></div>
+      <div class="appr-card rv"><div class="an">02</div><div class="at">Her Explanations HIT 🎯</div><div class="ad">you're confused. ma'am explains it once. you get it immediately. HOW does she do that every time</div></div>
+      <div class="appr-card rv"><div class="an">03</div><div class="at">Never Makes You Feel Dumb 💙</div><div class="ad">any question, no matter how small — she treats it like it matters. because to her, it genuinely does.</div></div>
+      <div class="appr-card rv"><div class="an">04</div><div class="at">So Patient It's Unreal 🧘</div><div class="ad">"can you explain that one more time?" and she does it with a SMILE. absolute legend behavior.</div></div>
+      <div class="appr-card rv"><div class="an">05</div><div class="at">Actually Cares 🫶</div><div class="ad">you can just feel it — she's not just here to finish a lesson. she's here for us. and we feel that.</div></div>
+      <div class="appr-card rv"><div class="an">06</div><div class="at">Good Vibes Only ✨</div><div class="ad">her classroom energy is so warm and safe. even the hardest lessons feel okay because she's there.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SUPERPOWERS -->
+<section id="powers">
+  <div class="inner">
+    <p class="stag rv">Teaching Superpowers 🦸</p>
+    <h2 class="stitle rv">She's Literally<br/>Overpowered 💀</h2>
+    <p class="slead rv">these skills are NOT normal. ma'am is built different fr fr.</p>
+    <div class="powers-grid">
+      <div class="pow-card rv"><div class="pem">🧩</div><div class="pt">Makes Hard Things Easy</div><div class="pd">complicated science? she breaks it down so smoothly you wonder why you were ever confused</div></div>
+      <div class="pow-card rv"><div class="pem">🎮</div><div class="pt">Lessons Are Actually Fun</div><div class="pd">not even kidding. you actually LOOK FORWARD to science class. that is powerful.</div></div>
+      <div class="pow-card rv"><div class="pem">🧠</div><div class="pt">Brain Activator</div><div class="pd">she doesn't just give answers — she makes you think. and somehow that's more satisfying??</div></div>
+      <div class="pow-card rv"><div class="pem">🌱</div><div class="pt">Believes in Students</div><div class="pd">even when you don't believe in yourself, ma'am does. and that changes everything.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- OPEN WHEN -->
+<section id="openWhen">
+  <div class="inner">
+    <p class="stag rv">Open When Letters 💌</p>
+    <h2 class="stitle rv">For All the<br/>Moments, Ma'am</h2>
+    <p class="slead rv">tap each one — there's a message waiting just for you 🫶</p>
+    <div class="ow-grid">
+      <div class="ow-card rv" onclick="toggleOW(this)">
+        <div class="ow-front"><div class="oenv">💌</div><div class="olbl">Open when you're having a tough day</div><div class="otap">tap to open ↑</div></div>
+        <div class="ow-back"><div class="omsg">hey ma'am 🫶 even the best of us have rough days. but you've made SO many students' days better just by showing up. that love comes back to you — always. you've got this 💙</div><div class="ocls">tap to close ↓</div></div>
+      </div>
+      <div class="ow-card rv" onclick="toggleOW(this)">
+        <div class="ow-front"><div class="oenv">🫶</div><div class="olbl">Open when you feel unappreciated</div><div class="otap">tap to open ↑</div></div>
+        <div class="ow-back"><div class="omsg">ma'am, we literally made you an ENTIRE WEBSITE. you are SO appreciated. students just aren't always great at showing it — but it's there. we see you. we're grateful. 🌟</div><div class="ocls">tap to close ↓</div></div>
+      </div>
+      <div class="ow-card rv" onclick="toggleOW(this)">
+        <div class="ow-front"><div class="oenv">🌙</div><div class="olbl">Open when you're tired</div><div class="otap">tap to open ↑</div></div>
+        <div class="ow-back"><div class="omsg">PLEASE REST, MA'AM 😭 you give so much energy to your students — you deserve to recharge too. you're allowed to take a breath. we'll still be here when you come back. 💤✨</div><div class="ocls">tap to close ↓</div></div>
+      </div>
+      <div class="ow-card rv" onclick="toggleOW(this)">
+        <div class="ow-front"><div class="oenv">⚡</div><div class="olbl">Open when you need motivation</div><div class="otap">tap to open ↑</div></div>
+        <div class="ow-back"><div class="omsg">remember that ONE student who finally understood a concept because of you? multiply that by every student you've ever taught. that's your impact, ma'am. keep going. 🚀</div><div class="ocls">tap to close ↓</div></div>
+      </div>
+      <div class="ow-card rv" onclick="toggleOW(this)">
+        <div class="ow-front"><div class="oenv">🌠</div><div class="olbl">Open when you wonder if you make a difference</div><div class="otap">tap to open ↑</div></div>
+        <div class="ow-back"><div class="omsg">YOU DO. full stop. the curiosity you sparked, the patience you showed, the belief you gave — those things live in your students forever. you make the biggest difference. 🧬💫</div><div class="ocls">tap to close ↓</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTES WALL -->
+<section id="notes">
+  <div class="inner">
+    <p class="stag rv">Notes Wall 📝</p>
+    <h2 class="stitle rv">Little Notes<br/>From the Heart</h2>
+    <p class="slead rv">sticky note edition because why not 🌸</p>
+    <div class="notes-grid">
+      <div class="sticky s1 rv">Thank you for making science actually make sense 🔬</div>
+      <div class="sticky s2 rv">Thank you for being SO patient with us 💚</div>
+      <div class="sticky s3 rv">Thank you for making us love asking questions ✨</div>
+      <div class="sticky s4 rv">Thank you for your energy every single day 🌸</div>
+      <div class="sticky s5 rv">Thank you for making class a safe place 💙</div>
+      <div class="sticky s6 rv">Thank you for believing in us when we didn't ☀️</div>
+      <div class="sticky s7 rv">Thank you for going above and beyond, always 🌱</div>
+      <div class="sticky s8 rv">Thank you for being more than just a teacher 🎀</div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact">
+  <div class="inner">
+    <p class="stag rv">The Numbers 📊</p>
+    <h2 class="stitle rv">Her Impact,<br/>By the Numbers</h2>
+    <p class="slead rv">some things can't be counted but we tried anyway 😭</p>
+    <div class="impact-grid">
+      <div class="imp-card rv"><div class="inum" data-target="100">0</div><div class="ilbl">Minds Inspired</div></div>
+      <div class="imp-card rv"><div class="inum" data-target="365">0</div><div class="ilbl">Lessons Shared</div></div>
+      <div class="imp-card rv"><div class="inum">∞</div><div class="ilbl">Students Encouraged</div></div>
+      <div class="imp-card rv"><div class="inum">∞</div><div class="ilbl">Curiosity Sparked</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section id="quotes">
+  <div class="inner">
+    <p class="stag rv">Science Quotes 💬</p>
+    <h2 class="stitle rv">Quotes That Give<br/>Ma'am Energy</h2>
+    <p class="slead rv">she literally lives by these vibes</p>
+    <div class="quotes-grid">
+      <div class="q-card rv"><div class="qmk">"</div><div class="qtx">The important thing is not to stop questioning. Curiosity has its own reason for existing.</div><div class="qau">— Albert Einstein</div></div>
+      <div class="q-card rv"><div class="qmk">"</div><div class="qtx">The best teachers are those who show you where to look, but don't tell you what to see.</div><div class="qau">— Alexandra K. Trenfor</div></div>
+      <div class="q-card rv"><div class="qmk">"</div><div class="qtx">Science is not only a discipline of reason but, also, one of romance and passion.</div><div class="qau">— Stephen Hawking</div></div>
+      <div class="q-card rv"><div class="qmk">"</div><div class="qtx">Somewhere, something incredible is waiting to be known.</div><div class="qau">— Sharon Begley</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="inner">
+    <p class="stag rv">The School Year 📅</p>
+    <h2 class="stitle rv">A Year of<br/>Gratitude 🌸</h2>
+    <p class="slead rv">from first day jitters to end-of-year feels</p>
+    <div class="tl-wrap">
+      <div class="tl-line"></div>
+      <div class="tl-item rv"><div class="tl-dot"></div><div class="tl-box"><div class="tsea">🌱 Start of Year</div><div class="tt">New Notebooks, New Vibes</div><div class="td">first day, first lesson — and already she made us feel like science was going to be okay.</div></div></div>
+      <div class="tl-item rv"><div class="tl-dot"></div><div class="tl-box"><div class="tsea">📖 Middle of Year</div><div class="tt">Hard Days, Still Showed Up</div><div class="td">tough lessons, stressful weeks — but ma'am always had a way of making it feel manageable.</div></div></div>
+      <div class="tl-item rv"><div class="tl-dot"></div><div class="tl-box"><div class="tsea">🌟 End of Year</div><div class="tt">All the Feelings 😭</div><div class="td">looking back — every explanation, every patient moment, every smile. thank you, ma'am. for all of it.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- THANK YOU -->
+<section id="thankyou">
+  <div class="inner" style="text-align:center">
+    <p class="stag rv" style="display:inline-block">Thank You Board 🎀</p>
+    <h2 class="stitle rv">One Last Round<br/>of Thanks 💙</h2>
+    <p class="slead rv" style="margin:0 auto 42px">from every student who's ever sat in your classroom 🫶</p>
+    <div class="ty-grid">
+      <div class="ty-tile rv"><span class="tyic">🌟</span>For every question answered with patience</div>
+      <div class="ty-tile rv"><span class="tyic">🔭</span>For making the universe feel reachable</div>
+      <div class="ty-tile rv"><span class="tyic">🧪</span>For every experiment that sparked wonder</div>
+      <div class="ty-tile rv"><span class="tyic">💬</span>For the right words at the right time</div>
+      <div class="ty-tile rv"><span class="tyic">🧬</span>For making formulas feel like friends</div>
+      <div class="ty-tile rv"><span class="tyic">🌍</span>For seeing the world like a scientist</div>
+      <div class="ty-tile rv"><span class="tyic">🎓</span>For teaching more than just the syllabus</div>
+      <div class="ty-tile rv"><span class="tyic">💖</span>For teaching with love, always</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="fth">🧬</span>
+  <p class="ftt"><span class="ftc">Ma'am Laarni Jane Pareja</span> — Science Teacher, Mentor, Our Fave 💙</p>
+  <p class="ftm">made with so much appreciation ✦ you deserve the whole world, ma'am 🌍</p>
+  <p class="ftm" style="margin-top:10px;font-size:.82rem;color:rgba(238,242,255,.35);">from the bottom of my heart &nbsp;✦&nbsp; made by <span style="color:var(--teal);font-weight:700;">Athan</span> 💙</p>
+</footer>
+
+<script>
+/* LOADER */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const l = document.getElementById('loader');
+    l.classList.add('fade-out');
+    setTimeout(() => l.style.display = 'none', 900);
+  }, 4400);
+});
+
+/* BG PARTICLES */
+const cvs = document.getElementById('bgCanvas');
+const ctx = cvs.getContext('2d');
+let W, H;
+function resize(){ W = cvs.width = window.innerWidth; H = cvs.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+class Pt {
+  constructor(){ this.reset(); this.y = Math.random()*H; }
+  reset(){ this.x=Math.random()*W; this.y=H+8; this.r=Math.random()*1.1+.3; this.vx=(Math.random()-.5)*.22; this.vy=-(Math.random()*.32+.1); this.a=Math.random()*.4+.06; }
+  tick(){ this.x+=this.vx; this.y+=this.vy; if(this.y<-5) this.reset(); }
+  draw(){ ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fillStyle=`rgba(0,255,224,${this.a})`; ctx.fill(); }
+}
+class Atm {
+  constructor(){ this.x=Math.random()*W; this.y=Math.random()*H; this.sz=Math.random()*26+12; this.ang=Math.random()*Math.PI*2; this.spd=(Math.random()*.004+.002)*(Math.random()<.5?1:-1); this.vx=(Math.random()-.5)*.09; this.vy=(Math.random()-.5)*.09; this.a=Math.random()*.1+.03; this.c=Math.random()<.5?'0,255,224':'182,126,255'; }
+  tick(){ this.ang+=this.spd; this.x+=this.vx; this.y+=this.vy; if(this.x<-60)this.x=W+60; if(this.x>W+60)this.x=-60; if(this.y<-60)this.y=H+60; if(this.y>H+60)this.y=-60; }
+  draw(){
+    ctx.save(); ctx.translate(this.x,this.y);
+    ctx.beginPath(); ctx.arc(0,0,this.sz*.13,0,Math.PI*2); ctx.fillStyle=`rgba(${this.c},${this.a*2})`; ctx.fill();
+    [0,Math.PI/2].forEach(t=>{
+      ctx.save(); ctx.rotate(t); ctx.scale(1,.42);
+      ctx.beginPath(); ctx.arc(0,0,this.sz,0,Math.PI*2); ctx.strokeStyle=`rgba(${this.c},${this.a})`; ctx.lineWidth=.85; ctx.stroke(); ctx.restore();
+      const ex=Math.cos(this.ang+t)*this.sz, ey=Math.sin(this.ang+t)*this.sz*.42;
+      ctx.beginPath(); ctx.arc(ex,ey,this.sz*.07,0,Math.PI*2); ctx.fillStyle=`rgba(${this.c},${this.a*3})`; ctx.fill();
+    });
+    ctx.restore();
+  }
+}
+const pts=[]; for(let i=0;i<95;i++) pts.push(new Pt());
+const atms=[]; for(let i=0;i<9;i++) atms.push(new Atm());
+(function loop(){ ctx.clearRect(0,0,W,H); pts.forEach(p=>{p.tick();p.draw();}); atms.forEach(a=>{a.tick();a.draw();}); requestAnimationFrame(loop); })();
+
+/* MUSIC TOGGLE */
+let muted=false;
+const frame=document.getElementById('yt-frame');
+const mbtn=document.getElementById('musicBtn');
+mbtn.addEventListener('click',()=>{
+  muted=!muted;
+  frame.src=muted
+    ? frame.src.replace('mute=0','mute=1')
+    : frame.src.replace('mute=1','mute=0');
+  mbtn.textContent=muted?'🔇':'🎵';
+});
+
+/* OPEN WHEN */
+function toggleOW(el){ el.classList.toggle('open'); }
+
+/* SCROLL REVEAL */
+const rvEls=document.querySelectorAll('.rv');
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vi');}),{threshold:.1});
+rvEls.forEach(el=>io.observe(el));
+
+/* STAGGER DELAYS */
+document.querySelectorAll('.facts-grid .rv,.appr-grid .rv,.powers-grid .rv,.ow-grid .rv,.notes-grid .rv,.impact-grid .rv,.quotes-grid .rv,.ty-grid .rv').forEach((el,i)=>{
+  el.style.transitionDelay=`${(i%6)*65}ms`;
+});
+
+/* COUNTERS */
+function animC(el,t){ let c=0,s=Math.ceil(t/60),iv=setInterval(()=>{c+=s;if(c>=t){c=t;clearInterval(iv);}el.textContent=c+'+';},20); }
+const cio=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){const t=parseInt(x.target.dataset.target);if(!isNaN(t))animC(x.target,t);cio.unobserve(x.target);}}),{threshold:.5});
+document.querySelectorAll('.inum[data-target]').forEach(el=>cio.observe(el));
+</script>
+</body>
+</html>
